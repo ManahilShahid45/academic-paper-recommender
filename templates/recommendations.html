@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - Academic Paper Recommender{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="card-title">
+                    <i class="fas fa-star text-warning"></i> Personalized Recommendations
+                </h2>
+                <p class="text-muted">
+                    {% if method == "interest_based" %}
+                    Based on your interests: <strong>{{ user_interests }}</strong>
+                    {% else %}
+                    Similar to the paper you viewed
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for paper in recommendations %}
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100 shadow-sm recommendation-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title">{{ paper.title }}</h5>
+                    <span class="badge bg-{{ 'success' if paper.score > 0.3 else 'info' }}">
+                        {{ "%.1f"|format(paper.score * 100) }}% match
+                    </span>
+                </div>
+                
+                <h6 class="card-subtitle mb-2 text-muted">
+                    <i class="fas fa-users"></i> {{ paper.authors }}
+                </h6>
+                
+                <p class="card-text small text-muted">
+                    {{ paper.summary or paper.abstract[:200] }}...
+                </p>
+                
+                <div class="paper-meta mt-auto">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar"></i> {{ paper.year }} | 
+                        <i class="fas fa-quote-right"></i> {{ paper.citations }} citations
+                    </small>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{{ url_for('paper_detail', paper_id=paper.id) }}" 
+                   class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-file-alt"></i> View Details
+                </a>
+                <button class="btn btn-outline-success btn-sm ms-2" 
+                        onclick="savePaper('{{ paper.id }}')">
+                    <i class="fas fa-bookmark"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-project-diagram text-info"></i> Citation Network
+                </h5>
+                <div id="citation-network" style="height: 400px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function savePaper(paperId) {
+    // Implement paper saving functionality
+    alert('Paper saved to your library!');
+}
+
+// Load citation network visualization
+fetch('/api/citation_network')
+    .then(response => response.json())
+    .then(data => {
+        // Implement network visualization with Plotly or similar
+        console.log('Citation network data:', data);
+    });
+</script>
+{% endblock %}
